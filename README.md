@@ -1,70 +1,73 @@
-# Getting Started with Create React App
+# DarkFlix - Movie Rental React Application
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Overview
+DarkFlix is a React web application designed to allow users to search for movies, view detailed information, add movie rentals to a shopping cart, and manage personal favorites and watchlists. The app interacts with the OMDb API to fetch real-time movie data.
 
-## Available Scripts
+## Project Flow
 
-In the project directory, you can run:
+1. **Boot & Initialization**: 
+   The application initializes in `src/index.js`, where the app is wrapped with `BrowserRouter` for routing, and several context providers (`CartProvider`, `FavoriteProvider`) for global state management.
+   
+2. **User Interaction & Data Fetching**:
+   - When the user visits the Home page (`src/pages/Home.jsx`), the application fetches movie data using the `fetchMovies` API helper (defaulting to a query like "avengers").
+   - For each movie result, `fetchMovieDetails` is called to enrich the search results with detailed information like ratings, type, and plot.
+   - Users can search for movies by typing into the search bar, with recent searches saved in `localStorage`.
+   - The Home page displays movies using the `MovieCard` component, allowing users to quickly rent a movie, add it to favorites, or view more details.
 
-### `npm start`
+3. **State Management**:
+   - Actions like "Quick Rent", toggling favorites, or adding to a watchlist trigger state updates in their respective Context APIs.
+   - Both the `CartContext` and `FavoriteContext` listen to these changes and automatically persist the user's cart, favorites, and watchlist to `localStorage`.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+4. **Routing & Authentication**:
+   - The application uses `react-router-dom` defined in `src/pages/router.jsx`.
+   - Public pages include Home (`/`), Movie Details (`/movie/:id`), and Login (`/login`).
+   - Protected routes like Cart (`/cart`), Favorites (`/favorites`), and Watchlist (`/watchlist`) are guarded by a `PrivateRoute` component that checks for a logged-in user in `localStorage`. If unauthenticated, users are redirected to the Login page.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Main Functions and Components
 
-### `npm test`
+### Context Providers
+- **`CartProvider`** (`src/context/CartContext.jsx`): Manages the shopping cart state. Exposes functions like `addToCart`, `removeFromCart`, `clearCart`, and `updateItem`.
+- **`FavoriteProvider`** (`src/context/FavoriteContext.jsx`): Manages the user's favorites and watchlist. Exposes functions like `toggleFavorite` and `toggleWatchlist`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### API Functions
+Located in `src/api/Api.js`:
+- **`fetchMovies(query, page, type)`**: Calls the OMDb API using the `s=` search endpoint to retrieve a list of movies based on a search query. It handles pagination and type filtering.
+- **`fetchMovieDetails(id)`**: Fetches full details for a single movie using its `imdbID` via the `i=` endpoint on the OMDb API.
 
-### `npm run build`
+### Key Components & Pages
+- **`Home.jsx`**: The main landing page. Handles search logic, client-side sorting (by Rating, Year, Votes), pagination (Load More), and renders `MovieCard`s.
+- **`MovieCard.jsx`**: A reusable UI component that displays a movie's poster, title, and metadata. It includes buttons for "Quick Rent" and toggling favorite status.
+- **`NavBar.jsx`**: The navigation bar displaying dynamic counts for the user's cart, favorites, and watchlist. It also handles user logout and displays the current username.
+- **`AppRoutes`** (`src/pages/router.jsx`): The central routing component handling all navigation paths and route protection (`PrivateRoute`).
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## LocalStorage Persistence Keys
+The application heavily relies on `localStorage` to persist user data across sessions:
+- `cart`: Shopping cart items
+- `favorites`: Favorite movies
+- `watchlist`: Movies saved to watch later
+- `recentSearches`: History of user searches
+- `user`: Authenticated user session data
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Setup & Installation
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+To run this project locally:
 
-### `npm run eject`
+1. Navigate to the project directory:
+   ```bash
+   cd demo
+   ```
+2. Install the dependencies:
+   ```bash
+   npm install
+   ```
+3. Start the development server:
+   ```bash
+   npm start
+   ```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Technologies Used
+- React.js
+- React Router DOM (Routing)
+- Context API (State Management)
+- Axios (HTTP Requests)
+- Vanilla CSS (Styling)
